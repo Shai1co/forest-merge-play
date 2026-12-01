@@ -1,10 +1,10 @@
 {
-  "loaderUrl": "Build/WebGL.loader.8da1c0447e.js",
+  "loaderUrl": "Build/WebGL.loader.a2b15163cd.js",
   "parts": {
     "data": {
-      "url": "Build/WebGL.data.2ee01747c2.gz",
-      "size": 15205281,
-      "raw": 20716727
+      "url": "Build/WebGL.data.8637779e9f.gz",
+      "size": 15209332,
+      "raw": 20720761
     },
     "framework.js": {
       "url": "Build/WebGL.framework.a4bb7c9a0c.gz",
@@ -12,15 +12,15 @@
       "raw": 332608
     },
     "wasm": {
-      "url": "Build/WebGL.wasm.f92b7cffbf.gz",
-      "size": 8015236,
-      "raw": 22259210
+      "url": "Build/WebGL.wasm.025afbb263.gz",
+      "size": 8015671,
+      "raw": 22260529
     }
   },
-  "streamingAssetsUrl": "StreamingAssets-6ed98d9ffe",
+  "streamingAssetsUrl": "StreamingAssets-e68457904c",
   "companyName": "DefaultCompany",
   "productName": "Forest Merge Tower Defense",
   "productVersion": "0.1.0",
-  "label": "main 141e619",
-  "packedAt": "2026-12-01T00:38:50.190Z"
+  "label": "main 4f13787",
+  "packedAt": "2026-12-01T02:19:45.944Z"
 }
