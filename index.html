@@ -8,8 +8,20 @@
   <style>
     html, body { margin: 0; height: 100%; background: #1b1712; overflow: hidden; }
     body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #f3e6cf; }
-    #unity-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; background: #1b1712; outline: none; touch-action: none; }
-    #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(circle at 50% 40%, #3a2e1f, #1b1712 70%); transition: opacity .4s; }
+    /* The page bar under the game, like a game site's: the game fills everything above it.
+       In full screen (or where the browser has no full screen, like iPhone) the bar goes away
+       and the game fills the whole screen. Unity follows the canvas size by itself. */
+    :root { --bar: 40px; }
+    html.no-fs, html.fs { --bar: 0px; }
+    html.no-fs #pagebar, html.fs #pagebar { display: none; }
+    #unity-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar)); display: block; background: #1b1712; outline: none; touch-action: none; }
+    #pagebar { position: fixed; left: 0; right: 0; bottom: 0; height: var(--bar); box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px 0 14px; background: #120f0b; border-top: 1px solid #3a2e1f; }
+    #pagebar .name { font-size: 14px; font-weight: 600; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #fs-btn { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border: 0; border-radius: 8px; background: #2c2418; color: #f3e6cf; font: 600 13px system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
+    #fs-btn:hover { background: #3d3222; }
+    #fs-btn:focus-visible { outline: 2px solid #d9c35a; outline-offset: 1px; }
+    #fs-btn svg { width: 18px; height: 18px; }
+    #loading { position: fixed; top: 0; left: 0; right: 0; bottom: var(--bar); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(circle at 50% 40%, #3a2e1f, #1b1712 70%); transition: opacity .4s; }
     #loading h1 { margin: 0; font-size: clamp(22px, 5vw, 40px); font-weight: 700; letter-spacing: .02em; text-align: center; padding: 0 16px; }
     #bar { width: min(70vw, 420px); height: 14px; border-radius: 7px; background: #0e0b08; box-shadow: inset 0 0 0 2px #5a4630; overflow: hidden; }
     #fill { height: 100%; width: 0; background: linear-gradient(90deg, #8fbf4a, #d9c35a); transition: width .2s; }
@@ -24,7 +36,37 @@
     <div id="bar"><div id="fill"></div></div>
     <div id="status">Loading…</div>
   </div>
+  <div id="pagebar">
+    <span class="name">Forest Merge Tower Defense</span>
+    <button id="fs-btn" type="button" title="Full screen (Esc to leave)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <span>Full screen</span>
+    </button>
+  </div>
   <script>
+    // Full screen from the page, outside the game. The whole page goes full screen, so the
+    // canvas just grows into the space the bar left; Esc (the browser's own key) leaves it.
+    (function () {
+      var root = document.documentElement;
+      var btn = document.getElementById("fs-btn");
+      var request = root.requestFullscreen || root.webkitRequestFullscreen;
+      var enabled = document.fullscreenEnabled || document.webkitFullscreenEnabled;
+      if (!request || !enabled) { root.classList.add("no-fs"); return; }
+      function current() { return document.fullscreenElement || document.webkitFullscreenElement; }
+      function sync() {
+        root.classList.toggle("fs", !!current());
+        var canvas = document.getElementById("unity-canvas");
+        if (canvas) canvas.focus();
+      }
+      btn.addEventListener("click", function () {
+        if (current()) return;
+        var p = request.call(root, { navigationUI: "hide" });
+        if (p && p.catch) p.catch(function (e) { console.warn("Full screen refused:", e); });
+      });
+      document.addEventListener("fullscreenchange", sync);
+      document.addEventListener("webkitfullscreenchange", sync);
+    })();
+
     // Written by tools/web-share/pack.mjs. The game files are gzip; this page decodes them
     // and gives Unity's loader blob URLs, so the host needs no Content-Encoding header.
     var CONFIG = {
